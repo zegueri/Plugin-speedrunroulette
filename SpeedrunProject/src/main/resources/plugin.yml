@@ -1,7 +1,7 @@
 name: BSpeedRunRandomPlus
-version: 1.0
+version: 2.0
 main: com.jounaid.speedrunrandom.SpeedrunPlugin
-api-version: 1.16
+api-version: 1.21
 commands:
     speedrun:
         description: Manage the speedrun game
