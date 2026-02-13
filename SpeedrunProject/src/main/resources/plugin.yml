@@ -1,0 +1,13 @@
+name: BSpeedRunRandomPlus
+version: 1.0
+main: com.jounaid.speedrunrandom.SpeedrunPlugin
+api-version: 1.16
+commands:
+    speedrun:
+        description: Manage the speedrun game
+        usage: /speedrun <start|reroll>
+        aliases: [bspeedrun]
+permissions:
+    speedrun.admin:
+        description: Allows speedrun commands
+        default: op
