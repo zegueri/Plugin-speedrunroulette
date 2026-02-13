@@ -144,7 +144,7 @@ public class SpeedrunPlugin extends JavaPlugin implements Listener {
                     helperItem.setItemMeta(meta);
 
                     for (Player p : Bukkit.getOnlinePlayers()) {
-                        p.getInventory().setItem(8, helperItem); // Slot 9 (index 8)
+                        p.getInventory().setItem(9, helperItem); // Slot 9 (Top Left of Inventory)
 
                         p.sendTitle(ChatColor.GREEN + "GO!", ChatColor.YELLOW + "Find: " + formatName(currentObjective),
                                 10, 100, 20);
@@ -189,6 +189,12 @@ public class SpeedrunPlugin extends JavaPlugin implements Listener {
         }.runTaskTimer(this, 0L, 2L);
     }
 
+    // Helper to check if item is the locked display item
+    private boolean isLockedItem(ItemStack item) {
+        return item != null && item.hasItemMeta() && item.getItemMeta().hasLore() &&
+                item.getItemMeta().getLore().get(0).contains("visual helper");
+    }
+
     @EventHandler
     public void onPickup(EntityPickupItemEvent event) {
         if (!gameActive || currentObjective == null)
@@ -198,30 +204,61 @@ public class SpeedrunPlugin extends JavaPlugin implements Listener {
 
         ItemStack item = event.getItem().getItemStack();
         if (item.getType() == currentObjective) {
-            // Check if it's the helper item
-            if (item.hasItemMeta() && item.getItemMeta().hasLore()
-                    && item.getItemMeta().getLore().get(0).contains("visual helper")) {
-                return; // Ignore helper item pickup (if they dropped it)
-            }
+            if (isLockedItem(item))
+                return;
             triggerVictory((Player) event.getEntity());
         }
     }
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
-        if (!gameActive || currentObjective == null)
+        if (!gameActive && currentObjective == null)
+            return; // Allow moving if game not active? Maybe clean up on end.
+
+        // Prevent moving the locked item
+        if (isLockedItem(event.getCurrentItem()) || isLockedItem(event.getCursor())) {
+            event.setCancelled(true);
             return;
+        }
+
+        // Also check hotkey swapping
+        if (event.getClick() == org.bukkit.event.inventory.ClickType.NUMBER_KEY) {
+            ItemStack item = event.getWhoClicked().getInventory().getItem(event.getHotbarButton());
+            if (isLockedItem(item)) {
+                event.setCancelled(true);
+                return;
+            }
+        }
+
         if (!(event.getWhoClicked() instanceof Player))
             return;
 
         ItemStack item = event.getCurrentItem();
         if (item != null && item.getType() == currentObjective) {
-            // Check helper
-            if (item.hasItemMeta() && item.getItemMeta().hasLore()
-                    && item.getItemMeta().getLore().get(0).contains("visual helper")) {
+            if (isLockedItem(item))
                 return;
-            }
             triggerVictory((Player) event.getWhoClicked());
+        }
+    }
+
+    @EventHandler
+    public void onDrop(org.bukkit.event.player.PlayerDropItemEvent event) {
+        if (isLockedItem(event.getItemDrop().getItemStack())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onBlockPlace(org.bukkit.event.block.BlockPlaceEvent event) {
+        if (isLockedItem(event.getItemInHand())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onInteract(org.bukkit.event.player.PlayerInteractEvent event) {
+        if (event.getItem() != null && isLockedItem(event.getItem())) {
+            event.setCancelled(true);
         }
     }
 
