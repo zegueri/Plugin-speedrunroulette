@@ -94,23 +94,7 @@ public class SpeedrunPlugin extends JavaPlugin implements Listener {
         // 2. Select Objective
         List<Material> candidates = new ArrayList<>();
         for (Material m : Material.values()) {
-            if (m.isItem() && !m.isAir()) {
-                String name = m.name();
-                // Filter out impossible/creative items
-                if (name.contains("LEGACY") || name.contains("SPAWN_EGG") || name.contains("COMMAND_BLOCK")
-                        || name.contains("BEDROCK") || name.contains("BARRIER") || name.contains("STRUCTURE_")
-                        || name.contains("JIGSAW") || name.contains("LIGHT") || name.contains("DEBUG_STICK")
-                        || name.contains("KNOWLEDGE_BOOK") || name.contains("END_PORTAL_FRAME")
-                        || name.contains("BUDDING_AMETHYST") || name.contains("PETRIFIED_OAK_SLAB")
-                        || name.contains("DIRT_PATH") || name.contains("FARMLAND") // Can be silktouched? No.
-                        || name.contains("FROGSPAWN") // 1.19+ but good to filter if present
-                        || name.contains("REINFORCED_DEEPSLATE")
-                        || name.contains("SUSPICIOUS_") // Sand/Gravel cannot be obtained in item form easily? actually
-                                                        // they can.
-                        || name.contains("TRIAL_SPAWNER") || name.contains("VAULT") // 1.21 items that are unbreakable
-                ) {
-                    continue;
-                }
+            if (m.isItem() && !m.isAir() && ObjectiveFilter.isObtainable(m.name())) {
                 candidates.add(m);
             }
         }
