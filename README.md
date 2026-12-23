@@ -47,7 +47,7 @@ Il faut un serveur **Spigot 1.21** (ou compatible) et **Java 21**.
 
 - Lancez la partie depuis l'Overworld : la téléportation se fait dans le monde de l'admin qui tape la commande.
 - Le lieu est tiré entre 1 et 20 millions de blocs du centre, en évitant autant que possible l'eau et la lave.
-- Les objets réservés au créatif sont filtrés, mais certains passent encore. Si l'objectif est impossible en survie, faites `/speedrun reroll`.
+- Les objets impossibles à obtenir en survie sont exclus du tirage. Si l'objectif est trop long à trouver, faites `/speedrun reroll`.
 - Les victoires sont remises à zéro au redémarrage du serveur.
 
 ## Compiler le plugin
@@ -59,7 +59,7 @@ cd SpeedrunProject
 gradle build
 ```
 
-Le `.jar` est créé dans `SpeedrunProject/build/libs/`. Tout le code tient dans [`SpeedrunPlugin.java`](SpeedrunProject/src/main/java/com/jounaid/speedrunrandom/SpeedrunPlugin.java).
+Le `.jar` est créé dans `SpeedrunProject/build/libs/`. Le jeu est dans [`SpeedrunPlugin.java`](SpeedrunProject/src/main/java/com/jounaid/speedrunrandom/SpeedrunPlugin.java), et la liste des objets exclus dans [`ObjectiveFilter.java`](SpeedrunProject/src/main/java/com/jounaid/speedrunrandom/ObjectiveFilter.java).
 
 ## Crédits
 
